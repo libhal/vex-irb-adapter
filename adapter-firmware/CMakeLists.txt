@@ -14,7 +14,7 @@
 
 cmake_minimum_required(VERSION 3.25)
 
-project(app.elf LANGUAGES CXX)
+project(app LANGUAGES CXX)
 
 # Always check that the $ENV{LIBHAL_PLATFORM_LIBRARY} & $ENV{LIBHAL_PLATFORM}
 # environment variables are set by the profile.
@@ -33,19 +33,36 @@ message(WARNING "Version is: \"${E10_ADAPTER_VERSION}\"")
 find_package(libhal-$ENV{LIBHAL_PLATFORM_LIBRARY} REQUIRED CONFIG)
 find_package(libhal-util REQUIRED CONFIG)
 
-add_executable(${PROJECT_NAME}
+add_executable(${PROJECT_NAME}.elf
     src/main.cpp
     platforms/$ENV{LIBHAL_PLATFORM}.cpp
 )
 
-target_compile_options(${PROJECT_NAME} PRIVATE -g -Wall -Wextra --save-temps)
-target_include_directories(${PROJECT_NAME} PUBLIC include .)
-target_link_libraries(${PROJECT_NAME} PRIVATE
+target_compile_options(${PROJECT_NAME}.elf PRIVATE -g -Wall -Wextra --save-temps)
+target_include_directories(${PROJECT_NAME}.elf PUBLIC include .)
+target_link_libraries(${PROJECT_NAME}.elf PRIVATE
     libhal::$ENV{LIBHAL_PLATFORM_LIBRARY}
     libhal::util)
 # Set version definition for the application to use for the "version" command
-target_compile_definitions(${PROJECT_NAME} PRIVATE
+target_compile_definitions(${PROJECT_NAME}.elf PRIVATE
     E10_ADAPTER_VERSION="${E10_ADAPTER_VERSION}")
 
-libhal_post_build(${PROJECT_NAME})
-libhal_disassemble(${PROJECT_NAME})
+libhal_post_build(${PROJECT_NAME}.elf)
+libhal_disassemble(${PROJECT_NAME}.elf)
+
+add_executable(${PROJECT_NAME}_2.elf
+    src/main.cpp
+    platforms/$ENV{LIBHAL_PLATFORM}.cpp
+)
+
+target_compile_options(${PROJECT_NAME}_2.elf PRIVATE -g -Wall -Wextra --save-temps)
+target_include_directories(${PROJECT_NAME}_2.elf PUBLIC include .)
+target_link_libraries(${PROJECT_NAME}_2.elf PRIVATE
+    libhal::$ENV{LIBHAL_PLATFORM_LIBRARY}
+    libhal::util)
+# Set version definition for the application to use for the "version" command
+target_compile_definitions(${PROJECT_NAME}_2.elf PRIVATE
+    E10_ADAPTER_VERSION="${E10_ADAPTER_VERSION}")
+
+libhal_post_build(${PROJECT_NAME}_2.elf)
+libhal_disassemble(${PROJECT_NAME}_2.elf)
